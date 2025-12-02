@@ -1,0 +1,72 @@
+{
+  "surah": {
+    "number": 2,
+    "name": "Al-Baqarah",
+    "arabicName": "البقرة",
+    "englishName": "The Cow",
+    "revelationType": "Medinan",
+    "numberOfAyahs": 286
+  },
+  "ayahs": [
+    {
+      "number": 1,
+      "arabic": "الم",
+      "translation": "Alif, Lam, Meem.",
+      "transliteration": "Alif-Laaam-Meeem"
+    },
+    {
+      "number": 2,
+      "arabic": "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+      "translation": "This is the Book about which there is no doubt, a guidance for those conscious of Allah.",
+      "transliteration": "Zaalikal Kitaabu laa raiba feeh; hudal lilmuttaqeen"
+    },
+    {
+      "number": 3,
+      "arabic": "الَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ",
+      "translation": "Who believe in the unseen, establish prayer, and spend out of what We have provided for them.",
+      "transliteration": "Allazeena yu'minoona bilghaibi wa yuqeemoonas salaata wa mimmaa razaqnaahum yunfiqoon"
+    },
+    {
+      "number": 4,
+      "arabic": "وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنزِلَ إِلَيْكَ وَمَا أُنزِلَ مِن قَبْلِكَ وَبِالْآخِرَةِ هُمْ يُوقِنُونَ",
+      "translation": "And who believe in what has been revealed to you, [O Muhammad], and what was revealed before you, and of the Hereafter they are certain [in faith].",
+      "transliteration": "Wallazeena yu'minoona bimaa unzila ilaika wa maaa unzila min qablika wa bil Aakhirati hum yooqinoon"
+    },
+    {
+      "number": 5,
+      "arabic": "أُولَٰئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُولَٰئِكَ هُمُ الْمُفْلِحُونَ",
+      "translation": "Those are upon [right] guidance from their Lord, and it is those who are the successful.",
+      "transliteration": "Ulaaa'ika 'alaa hudam mir rabbihim wa ulaaa'ika humul muflihoon"
+    },
+    {
+      "number": 6,
+      "arabic": "إِنَّ الَّذِينَ كَفَرُوا سَوَاءٌ عَلَيْهِمْ أَأَنذَرْتَهُمْ أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ",
+      "translation": "As to those who reject Faith, it is the same to them whether thou warn them or do not warn them; they will not believe.",
+      "transliteration": "Innal lazeena kafaroo sawaaa'un 'alaihim 'a-anzar tahum am lam tunzirhum laa yu'minoon"
+    },
+    {
+      "number": 7,
+      "arabic": "خَتَمَ اللَّهُ عَلَىٰ قُلُوبِهِمْ وَعَلَىٰ سَمْعِهِمْ ۖ وَعَلَىٰ أَبْصَارِهِمْ غِشَاوَةٌ ۖ وَلَهُمْ عَذَابٌ عَظِيمٌ",
+      "translation": "Allah hath set a seal on their hearts and on their hearing, and on their eyes is a veil; great is the penalty they (incur).",
+      "transliteration": "Khatamal laahu 'alaa quloobihim wa 'alaa sam'i-him wa 'alaaa absaarihim ghishaa watunw wa lahum 'azaabun 'azeem"
+    },
+    {
+      "number": 8,
+      "arabic": "وَمِنَ النَّاسِ مَن يَقُولُ آمَنَّا بِاللَّهِ وَبِالْيَوْمِ الْآخِرِ وَمَا هُم بِمُؤْمِنِينَ",
+      "translation": "Of the people there are some who say: 'We believe in Allah and the Last Day;' but they do not (really) believe.",
+      "transliteration": "Wa minan naasi mainy yaqoolu aamannaa billaahi wa bil yawmil aakhiri wa maa hum bimu'mineen"
+    },
+    {
+      "number": 9,
+      "arabic": "يُخَادِعُونَ اللَّهَ وَالَّذِينَ آمَنُوا وَمَا يَخْدَعُونَ إِلَّا أَنفُسَهُمْ وَمَا يَشْعُرُونَ",
+      "translation": "Fain would they deceive Allah and those who believe, but they only deceive themselves, and realise (it) not!",
+      "transliteration": "Yukhaadi'oonal laaha wallazeena aamanoo wa maa yakhda'oona illaaa anfusahum wa maa yash'uroon"
+    },
+    {
+      "number": 10,
+      "arabic": "فِي قُلُوبِهِم مَّرَضٌ فَزَادَهُمُ اللَّهُ مَرَضًا ۖ وَلَهُمْ عَذَابٌ أَلِيمٌ بِمَا كَانُوا يَكْذِبُونَ",
+      "translation": "In their hearts is a disease; and Allah has increased their disease: And grievous is the penalty they (incur), because they are false (to themselves).",
+      "transliteration": "Fee quloobihim mara dun fazaadahumul laahu maradah; wa lahum 'azaabun aleemum bimaa kaanoo yakziboon"
+    }
+  ]
+}

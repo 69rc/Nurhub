@@ -49,8 +49,18 @@ export function AudioPlayer({
     }
   }, [autoPlay, audioUrl]);
 
+  // Stop audio when this ayah is no longer active
+  useEffect(() => {
+    if (!autoPlay && isPlaying && sound) {
+      sound.stopAsync();
+      setIsPlaying(false);
+      onPlaybackStateChange?.(false);
+    }
+  }, [autoPlay]);
+
   const playSound = async () => {
     try {
+      console.log('🎵 Attempting to play audio:', audioUrl);
       setIsLoading(true);
 
       // Unload previous sound if exists
@@ -59,7 +69,6 @@ export function AudioPlayer({
       }
 
       // Extract global ayah number from audio URL
-      // URL format: https://cdn.islamic.network/quran/audio/128/ar.alafasy/123.mp3
       let globalAyahNumber = ayahNumber; // fallback to provided number
       if (audioUrl) {
         const urlParts = audioUrl.split('/');
@@ -74,12 +83,18 @@ export function AudioPlayer({
       const offlinePath = await getOfflineAudioPath(globalAyahNumber);
       const sourceUri = offlinePath || audioUrl;
       
+      console.log('🎵 Audio source:', sourceUri);
+      
       if (offlinePath) {
         console.log(`📱 Playing offline audio for global ayah ${globalAyahNumber}`);
         setIsOffline(true);
       } else {
         console.log(`🌐 Streaming audio for global ayah ${globalAyahNumber}`);
         setIsOffline(false);
+      }
+
+      if (!sourceUri) {
+        throw new Error('No audio source available');
       }
 
       // Create and load new sound
@@ -93,10 +108,13 @@ export function AudioPlayer({
       setIsPlaying(true);
       setIsLoading(false);
       onPlaybackStateChange?.(true);
+      console.log('✅ Audio started successfully for ayah:', ayahNumber);
     } catch (error) {
-      console.error('Error playing audio:', error);
+      console.error('❌ Error playing audio:', error);
+      console.error('Audio URL was:', audioUrl);
       setIsLoading(false);
       setIsPlaying(false);
+      onPlaybackStateChange?.(false);
     }
   };
 
@@ -133,10 +151,12 @@ export function AudioPlayer({
       setPosition(status.positionMillis || 0);
 
       if (status.didJustFinish) {
+        console.log('Audio finished for ayah:', ayahNumber);
         setIsPlaying(false);
         setPosition(0);
         onPlaybackStateChange?.(false);
         if (onPlaybackComplete) {
+          console.log('Calling onPlaybackComplete for ayah:', ayahNumber);
           onPlaybackComplete();
         }
       }

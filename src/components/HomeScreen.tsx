@@ -1,17 +1,16 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { SettingsButton } from './SettingsButton';
 
 interface HomeScreenProps {
   onSelectSection: (section: 'quran' | 'hadith' | 'azkar' | 'huruf' | 'dictionary') => void;
   darkMode?: boolean;
   onToggleDarkMode?: () => void;
-  onOpenSettings?: () => void;
 }
 
 export function HomeScreen({ 
   onSelectSection, 
   darkMode = false,
-  onToggleDarkMode,
-  onOpenSettings 
+  onToggleDarkMode
 }: HomeScreenProps) {
   const containerStyle = [
     styles.container,
@@ -32,14 +31,7 @@ export function HomeScreen({
           <Text style={[styles.appName, darkMode && styles.appNameDark]}>NurHub</Text>
         </View>
         <View style={styles.topBarRight}>
-          {onOpenSettings && (
-            <TouchableOpacity
-              onPress={onOpenSettings}
-              style={[styles.topBarButton, darkMode && styles.topBarButtonDark]}
-            >
-              <Text style={styles.topBarIcon}>⚙️</Text>
-            </TouchableOpacity>
-          )}
+          <SettingsButton size={20} />
           {onToggleDarkMode && (
             <TouchableOpacity
               onPress={onToggleDarkMode}

@@ -23,10 +23,12 @@ interface AyahCardProps {
   isBookmarked: boolean;
   onToggleBookmark: () => void;
   onPlayAyah: (ayahNumber: number, isPlaying: boolean) => void;
+  onPlaybackComplete?: () => void;
   isActive?: boolean;
+  shouldPlay?: boolean;
 }
 
-export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPlayAyah, isActive = false }: AyahCardProps) {
+export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPlayAyah, onPlaybackComplete, isActive = false, shouldPlay = false }: AyahCardProps) {
   const cardStyle = [
     styles.card,
     settings.darkMode ? styles.cardDark : styles.cardLight,
@@ -63,28 +65,32 @@ export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPla
       </Text>
 
       {/* Transliteration */}
-      <Text 
-        style={[
-          styles.transliterationText,
-          settings.darkMode ? styles.textTertiaryDark : styles.textTertiaryLight,
-          { fontSize: settings.transliterationFontSize },
-          isActive && (settings.darkMode ? styles.textHighlightDark : styles.textHighlightLight)
-        ]}
-      >
-        {ayah.transliteration}
-      </Text>
+      {settings.showTransliteration && (
+        <Text 
+          style={[
+            styles.transliterationText,
+            settings.darkMode ? styles.textTertiaryDark : styles.textTertiaryLight,
+            { fontSize: settings.transliterationFontSize },
+            isActive && (settings.darkMode ? styles.textHighlightDark : styles.textHighlightLight)
+          ]}
+        >
+          {ayah.transliteration}
+        </Text>
+      )}
 
       {/* Translation */}
-      <Text 
-        style={[
-          styles.translationText,
-          settings.darkMode ? styles.textSecondaryDark : styles.textSecondaryLight,
-          { fontSize: settings.translationFontSize },
-          isActive && (settings.darkMode ? styles.textHighlightDark : styles.textHighlightLight)
-        ]}
-      >
-        {ayah.translation}
-      </Text>
+      {settings.showTranslation && (
+        <Text 
+          style={[
+            styles.translationText,
+            settings.darkMode ? styles.textSecondaryDark : styles.textSecondaryLight,
+            { fontSize: settings.translationFontSize },
+            isActive && (settings.darkMode ? styles.textHighlightDark : styles.textHighlightLight)
+          ]}
+        >
+          {ayah.translation}
+        </Text>
+      )}
 
       {/* Audio Player */}
       {ayah.audio && (
@@ -92,8 +98,9 @@ export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPla
           audioUrl={ayah.audio}
           ayahNumber={ayah.number}
           darkMode={settings.darkMode}
-          autoPlay={false}
+          autoPlay={shouldPlay}
           onPlaybackStateChange={(playing) => onPlayAyah(ayah.number, playing)}
+          onPlaybackComplete={onPlaybackComplete}
         />
       )}
     </View>

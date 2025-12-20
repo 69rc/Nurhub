@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { View, ScrollView, TouchableOpacity, Text, StyleSheet, ActivityIndicator, SafeAreaView, Platform, StatusBar } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRef } from 'react';
 import { getSurah, clearSurahCache as clearUniversalCache } from '../services/universalQuranService';
 import { getSurahMetadata } from '../data/surahMetadata';
 import { HomeScreen } from './HomeScreen';
@@ -15,18 +16,11 @@ import { HadithScreen } from './HadithScreen';
 import { AzkarScreen } from './AzkarScreen';
 import { SurahHeader } from './SurahHeader';
 import { AyahCard } from './AyahCard';
-import { SettingsPanel } from './SettingsPanel';
 import { BookmarksPanel } from './BookmarksPanel';
 import { DebugPanel } from './DebugPanel';
 import { DownloadPanel } from './DownloadPanel';
-
-interface Settings {
-  arabicFontSize: number;
-  translationFontSize: number;
-  transliterationFontSize: number;
-  darkMode: boolean;
-  autoPlay: boolean;
-}
+import { SettingsButton } from './SettingsButton';
+import { useSettings } from '../contexts/SettingsContext';
 
 interface Bookmark {
   _id: string;
@@ -43,14 +37,6 @@ interface Ayah {
   transliteration: string;
   audio?: string;
 }
-
-const DEFAULT_SETTINGS: Settings = {
-  arabicFontSize: 24,
-  translationFontSize: 16,
-  transliterationFontSize: 14,
-  darkMode: false,
-  autoPlay: false,
-};
 
 export function QuranApp() {
   // Navigation state
@@ -71,20 +57,23 @@ export function QuranApp() {
   const [playingAyah, setPlayingAyah] = useState<number | null>(null);
   
   // UI state
-  const [showSettings, setShowSettings] = useState(false);
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
   const [showDownload, setShowDownload] = useState(false);
   
   // Data state
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const { settings, updateSetting } = useSettings();
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [loading, setLoading] = useState(false);
+  const [currentPlayingAyah, setCurrentPlayingAyah] = useState<number | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  
+  // Refs
+  const scrollViewRef = useRef<ScrollView>(null);
 
-  // Load settings and bookmarks on mount
+  // Load bookmarks on mount
   useEffect(() => {
-    loadSettings();
     loadBookmarks();
   }, []);
 
@@ -193,17 +182,6 @@ export function QuranApp() {
     setCurrentScreen('hurufFlashcards');
   };
 
-  const loadSettings = async () => {
-    try {
-      const savedSettings = await AsyncStorage.getItem('quran_settings');
-      if (savedSettings) {
-        setSettings(JSON.parse(savedSettings));
-      }
-    } catch (error) {
-      console.error('Error loading settings:', error);
-    }
-  };
-
   const loadBookmarks = async () => {
     try {
       const savedBookmarks = await AsyncStorage.getItem('quran_bookmarks');
@@ -212,15 +190,6 @@ export function QuranApp() {
       }
     } catch (error) {
       console.error('Error loading bookmarks:', error);
-    }
-  };
-
-  const saveSettings = async (newSettings: Settings) => {
-    try {
-      await AsyncStorage.setItem('quran_settings', JSON.stringify(newSettings));
-      setSettings(newSettings);
-    } catch (error) {
-      console.error('Error saving settings:', error);
     }
   };
 
@@ -234,13 +203,77 @@ export function QuranApp() {
   };
 
   const toggleDarkMode = () => {
-    const newSettings = { ...settings, darkMode: !settings.darkMode };
-    saveSettings(newSettings);
+    updateSetting('darkMode', !settings.darkMode);
   };
 
-  const updateFontSize = (type: string, size: number) => {
-    const newSettings = { ...settings, [type]: size };
-    saveSettings(newSettings);
+  const handleAyahPlayback = (ayahNumber: number, isPlaying: boolean) => {
+    if (isPlaying) {
+      // Stop any currently playing ayah
+      setCurrentPlayingAyah(ayahNumber);
+      setIsPlaying(true);
+    } else {
+      // Only clear if this was the playing ayah
+      if (currentPlayingAyah === ayahNumber) {
+        setCurrentPlayingAyah(null);
+        setIsPlaying(false);
+      }
+    }
+    
+    // Auto-scroll to playing ayah if enabled
+    if (isPlaying && settings.autoScroll && scrollViewRef.current) {
+      const ayahIndex = ayahs.findIndex(ayah => ayah.number === ayahNumber);
+      if (ayahIndex !== -1) {
+        // Scroll to the ayah (approximate position)
+        const scrollPosition = ayahIndex * 200; // Approximate height per ayah
+        scrollViewRef.current.scrollTo({ y: scrollPosition, animated: true });
+      }
+    }
+  };
+
+  const playNextAyah = () => {
+    if (currentPlayingAyah) {
+      const currentIndex = ayahs.findIndex(ayah => ayah.number === currentPlayingAyah);
+      if (currentIndex !== -1 && currentIndex < ayahs.length - 1) {
+        const nextAyah = ayahs[currentIndex + 1];
+        // Ensure we maintain playing state
+        setIsPlaying(true);
+        setCurrentPlayingAyah(nextAyah.number);
+      }
+    }
+  };
+
+  const togglePlayPause = () => {
+    if (currentPlayingAyah) {
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const handleAyahPlaybackComplete = (ayahNumber: number) => {
+    console.log('Ayah completed:', ayahNumber, 'Auto-play enabled:', settings.autoPlay);
+    
+    // Auto-play next ayah if enabled
+    if (settings.autoPlay) {
+      const currentIndex = ayahs.findIndex(ayah => ayah.number === ayahNumber);
+      console.log('Current index:', currentIndex, 'Total ayahs:', ayahs.length);
+      
+      if (currentIndex !== -1 && currentIndex < ayahs.length - 1) {
+        const nextAyah = ayahs[currentIndex + 1];
+        console.log('Playing next ayah:', nextAyah.number);
+        
+        setTimeout(() => {
+          setIsPlaying(true);
+          setCurrentPlayingAyah(nextAyah.number);
+        }, 1000); // Increased delay
+      } else {
+        // No more ayahs, stop playing
+        setCurrentPlayingAyah(null);
+        setIsPlaying(false);
+      }
+    } else {
+      // Auto-play disabled, stop
+      setCurrentPlayingAyah(null);
+      setIsPlaying(false);
+    }
   };
 
   const toggleBookmark = (ayahNumber: number, ayahText: string) => {
@@ -297,17 +330,7 @@ export function QuranApp() {
           onSelectSection={handleSelectSection} 
           darkMode={settings.darkMode}
           onToggleDarkMode={toggleDarkMode}
-          onOpenSettings={() => setShowSettings(true)}
         />
-        
-        {/* Settings Panel */}
-        {showSettings && (
-          <SettingsPanel
-            settings={settings}
-            onUpdateFontSize={updateFontSize}
-            onClose={() => setShowSettings(false)}
-          />
-        )}
       </>
     );
   }
@@ -321,17 +344,7 @@ export function QuranApp() {
           onBack={handleBackToHome}
           darkMode={settings.darkMode}
           onToggleDarkMode={toggleDarkMode}
-          onOpenSettings={() => setShowSettings(true)}
         />
-        
-        {/* Settings Panel */}
-        {showSettings && (
-          <SettingsPanel
-            settings={settings}
-            onUpdateFontSize={updateFontSize}
-            onClose={() => setShowSettings(false)}
-          />
-        )}
       </>
     );
   }
@@ -376,17 +389,7 @@ export function QuranApp() {
           onOpenPractice={handleOpenHurufPractice}
           darkMode={settings.darkMode}
           onToggleDarkMode={toggleDarkMode}
-          onOpenSettings={() => setShowSettings(true)}
         />
-        
-        {/* Settings Panel */}
-        {showSettings && (
-          <SettingsPanel
-            settings={settings}
-            onUpdateFontSize={updateFontSize}
-            onClose={() => setShowSettings(false)}
-          />
-        )}
       </>
     );
   }
@@ -484,12 +487,7 @@ export function QuranApp() {
               </TouchableOpacity>
             </View>
             <View style={styles.buttonGroup}>
-              <TouchableOpacity
-                onPress={() => setShowSettings(!showSettings)}
-                style={buttonStyle}
-              >
-                <Text style={styles.buttonIcon}>⚙️</Text>
-              </TouchableOpacity>
+              <SettingsButton size={20} />
               <TouchableOpacity
                 onPress={() => setShowBookmarks(!showBookmarks)}
                 style={buttonStyle}
@@ -508,16 +506,7 @@ export function QuranApp() {
       </View>
       {/* end header spacer */}
 
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.contentContainer}>
-
-        {/* Settings Panel */}
-        {showSettings && (
-          <SettingsPanel
-            settings={settings}
-            onUpdateFontSize={updateFontSize}
-            onClose={() => setShowSettings(false)}
-          />
-        )}
+      <ScrollView ref={scrollViewRef} style={styles.scrollView} contentContainerStyle={styles.contentContainer}>
 
         {/* Bookmarks Panel */}
         {showBookmarks && (
@@ -573,15 +562,31 @@ export function QuranApp() {
               settings={settings}
               isBookmarked={isBookmarked(ayah.number)}
               onToggleBookmark={() => toggleBookmark(ayah.number, ayah.arabic)}
-              isActive={playingAyah === ayah.number}
-              onPlayAyah={(ayahNumber, isPlaying) => {
-                setCurrentAyah(ayahNumber);
-                setPlayingAyah(isPlaying ? ayahNumber : null);
-              }}
+              isActive={currentPlayingAyah === ayah.number}
+              shouldPlay={currentPlayingAyah === ayah.number && isPlaying}
+              onPlayAyah={handleAyahPlayback}
+              onPlaybackComplete={() => handleAyahPlaybackComplete(ayah.number)}
             />
           ))}
         </View>
       </ScrollView>
+
+      {/* Bottom Audio Controls */}
+      {currentPlayingAyah && (
+        <View style={[styles.bottomControls, settings.darkMode && styles.bottomControlsDark]}>
+          <Text style={[styles.currentAyahText, settings.darkMode && styles.textDark]}>
+            Ayah {currentPlayingAyah}
+          </Text>
+          <View style={styles.controlButtons}>
+            <TouchableOpacity onPress={togglePlayPause} style={styles.controlButton}>
+              <Text style={styles.controlIcon}>{isPlaying ? '⏸️' : '▶️'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={playNextAyah} style={styles.controlButton}>
+              <Text style={styles.controlIcon}>⏭️</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       {/* Download Panel */}
       {showDownload && (
@@ -768,5 +773,34 @@ const styles = StyleSheet.create({
   },
   changeSurahButtonTextDark: {
     color: '#ffffff',
+  },
+  bottomControls: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: '#ffffff',
+    borderTopWidth: 1,
+    borderTopColor: '#e5e7eb',
+  },
+  bottomControlsDark: {
+    backgroundColor: '#1f2937',
+    borderTopColor: '#374151',
+  },
+  currentAyahText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  controlButtons: {
+    flexDirection: 'row',
+    gap: 16,
+  },
+  controlButton: {
+    padding: 8,
+  },
+  controlIcon: {
+    fontSize: 24,
   },
 });

@@ -1,21 +1,20 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, TextInput, SafeAreaView } from 'react-native';
 import { getAllSurahNames } from '../data/surahMetadata';
+import { SettingsButton } from './SettingsButton';
 
 interface SurahListScreenProps {
   onSelectSurah: (surahNumber: number) => void;
   onBack: () => void;
   darkMode?: boolean;
   onToggleDarkMode?: () => void;
-  onOpenSettings?: () => void;
 }
 
 export function SurahListScreen({ 
   onSelectSurah, 
   onBack, 
   darkMode = false,
-  onToggleDarkMode,
-  onOpenSettings 
+  onToggleDarkMode
 }: SurahListScreenProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const allSurahs = getAllSurahNames();
@@ -49,14 +48,7 @@ export function SurahListScreen({
           Holy Quran
         </Text>
         <View style={styles.headerRight}>
-          {onOpenSettings && (
-            <TouchableOpacity
-              onPress={onOpenSettings}
-              style={[styles.headerButton, darkMode && styles.headerButtonDark]}
-            >
-              <Text style={styles.headerButtonIcon}>⚙️</Text>
-            </TouchableOpacity>
-          )}
+          <SettingsButton size={20} />
           {onToggleDarkMode && (
             <TouchableOpacity
               onPress={onToggleDarkMode}

@@ -1,17 +1,48 @@
 import { View, Text, StyleSheet } from 'react-native';
 
-export function SurahHeader() {
+interface SurahHeaderProps {
+  surahNumber?: number;
+  surahName?: string;
+  arabicName?: string;
+  englishName?: string;
+  revelationType?: string;
+  numberOfAyahs?: number;
+  darkMode?: boolean;
+}
+
+export function SurahHeader({
+  surahNumber,
+  surahName = 'Al-Baqarah',
+  arabicName = 'البقرة',
+  englishName = 'The Cow',
+  revelationType = 'Medinan',
+  numberOfAyahs = 286,
+  darkMode = false
+}: SurahHeaderProps) {
+  // Don't show bismillah for Surah At-Tawbah (9)
+  const showBismillah = surahNumber !== 9;
+
   return (
     <View style={styles.container}>
       <View style={styles.titleContainer}>
-        <Text style={styles.arabicTitle}>سُورَةُ البَقَرَةِ</Text>
-        <Text style={styles.englishTitle}>Surah Al-Baqarah</Text>
-        <Text style={styles.subtitle}>The Cow • Medinan • 286 Ayahs</Text>
+        <Text style={[styles.arabicTitle, darkMode && styles.arabicTitleDark]}>
+          سُورَةُ {arabicName}
+        </Text>
+        <Text style={[styles.englishTitle, darkMode && styles.englishTitleDark]}>
+          Surah {surahName}
+        </Text>
+        <Text style={[styles.subtitle, darkMode && styles.subtitleDark]}>
+          {englishName} • {revelationType} • {numberOfAyahs} Ayahs
+        </Text>
       </View>
       
-      <View style={styles.bismillahContainer}>
-        <Text style={styles.bismillah}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</Text>
-      </View>
+      {showBismillah && (
+        <View style={[styles.bismillahContainer, darkMode && styles.bismillahContainerDark]}>
+          <Text style={[styles.bismillah, darkMode && styles.bismillahDark]}>
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -54,5 +85,21 @@ const styles = StyleSheet.create({
     color: '#047857',
     fontFamily: 'Amiri-Regular',
     lineHeight: 36,
+  },
+  arabicTitleDark: {
+    color: '#10b981',
+  },
+  englishTitleDark: {
+    color: '#f9fafb',
+  },
+  subtitleDark: {
+    color: '#9ca3af',
+  },
+  bismillahContainerDark: {
+    backgroundColor: '#064e3b',
+    borderColor: '#065f46',
+  },
+  bismillahDark: {
+    color: '#d1fae5',
   },
 });

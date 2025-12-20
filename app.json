@@ -1,42 +1,41 @@
 {
   "expo": {
-    "name": "Quran App",
+    "name": "NurHub",
     "slug": "quran-app",
     "version": "1.0.0",
-    "main": "expo-router/entry",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#059669"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.quranapp.mobile",
-      "deploymentTarget": "12.0",
       "infoPlist": {
         "NSCameraUsageDescription": "This app does not use the camera.",
-        "NSMicrophoneUsageDescription": "This app does not use the microphone."
+        "NSMicrophoneUsageDescription": "This app does not use the microphone.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#059669"
-      },
-      "package": "com.quranapp.mobile"
+      "package": "com.quranapp.mobile",
+      "versionCode": 1,
+      "permissions": []
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro"
     },
     "plugins": [
       "expo-router"
     ],
-    "scheme": "quran-app"
+    "scheme": "quran-app",
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "39575b0e-8da2-4f08-8c30-ab6c2332531e"
+      }
+    }
   }
 }

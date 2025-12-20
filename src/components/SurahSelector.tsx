@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getSurahNames } from '../data/quranData';
+import { getAllSurahNames } from '../data/surahMetadata';
 
 interface SurahSelectorProps {
   currentSurah: number;
@@ -9,7 +9,7 @@ interface SurahSelectorProps {
 
 export function SurahSelector({ currentSurah, onSurahChange, onClose }: SurahSelectorProps) {
   const [searchTerm, setSearchTerm] = useState('');
-  const surahs = getSurahNames();
+  const surahs = getAllSurahNames();
 
   const filteredSurahs = surahs.filter(surah => 
     surah.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -67,7 +67,7 @@ export function SurahSelector({ currentSurah, onSurahChange, onClose }: SurahSel
                       {surah.name}
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Surah {surah.number}
+                      {surah.englishName} • {surah.numberOfAyahs} ayahs • {surah.revelationType}
                     </p>
                   </div>
                 </div>

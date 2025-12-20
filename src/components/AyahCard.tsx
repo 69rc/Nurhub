@@ -22,13 +22,15 @@ interface AyahCardProps {
   settings: Settings;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
-  onPlayAyah: (ayahNumber: number) => void;
+  onPlayAyah: (ayahNumber: number, isPlaying: boolean) => void;
+  isActive?: boolean;
 }
 
-export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPlayAyah }: AyahCardProps) {
+export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPlayAyah, isActive = false }: AyahCardProps) {
   const cardStyle = [
     styles.card,
-    settings.darkMode ? styles.cardDark : styles.cardLight
+    settings.darkMode ? styles.cardDark : styles.cardLight,
+    isActive && (settings.darkMode ? styles.cardActiveDark : styles.cardActive)
   ];
 
   return (
@@ -53,7 +55,8 @@ export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPla
         style={[
           styles.arabicText,
           settings.darkMode ? styles.textDark : styles.textLight,
-          { fontSize: settings.arabicFontSize }
+          { fontSize: settings.arabicFontSize },
+          isActive && (settings.darkMode ? styles.textHighlightDark : styles.textHighlightLight)
         ]}
       >
         {ayah.arabic}
@@ -64,7 +67,8 @@ export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPla
         style={[
           styles.transliterationText,
           settings.darkMode ? styles.textTertiaryDark : styles.textTertiaryLight,
-          { fontSize: settings.transliterationFontSize }
+          { fontSize: settings.transliterationFontSize },
+          isActive && (settings.darkMode ? styles.textHighlightDark : styles.textHighlightLight)
         ]}
       >
         {ayah.transliteration}
@@ -75,7 +79,8 @@ export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPla
         style={[
           styles.translationText,
           settings.darkMode ? styles.textSecondaryDark : styles.textSecondaryLight,
-          { fontSize: settings.translationFontSize }
+          { fontSize: settings.translationFontSize },
+          isActive && (settings.darkMode ? styles.textHighlightDark : styles.textHighlightLight)
         ]}
       >
         {ayah.translation}
@@ -88,6 +93,7 @@ export function AyahCard({ ayah, settings, isBookmarked, onToggleBookmark, onPla
           ayahNumber={ayah.number}
           darkMode={settings.darkMode}
           autoPlay={false}
+          onPlaybackStateChange={(playing) => onPlayAyah(ayah.number, playing)}
         />
       )}
     </View>
@@ -114,6 +120,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#1f2937',
     borderWidth: 1,
     borderColor: '#374151',
+  },
+  cardActive: {
+    borderColor: '#059669',
+    shadowColor: '#059669',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  cardActiveDark: {
+    borderColor: '#10b981',
+    shadowColor: '#10b981',
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   header: {
     flexDirection: 'row',
@@ -183,5 +205,11 @@ const styles = StyleSheet.create({
   },
   textTertiaryDark: {
     color: '#9ca3af',
+  },
+  textHighlightLight: {
+    color: '#065f46',
+  },
+  textHighlightDark: {
+    color: '#a7f3d0',
   },
 });

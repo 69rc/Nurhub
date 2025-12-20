@@ -23,5 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 
+# Expo
+.expo/
+.expo-shared/
+
 # Ignored for the template, you probably want to remove it:
 package-lock.json

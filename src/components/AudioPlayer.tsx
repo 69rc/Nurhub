@@ -9,6 +9,7 @@ interface AudioPlayerProps {
   darkMode?: boolean;
   autoPlay?: boolean;
   onPlaybackComplete?: () => void;
+  onPlaybackStateChange?: (isPlaying: boolean) => void;
 }
 
 export function AudioPlayer({ 
@@ -16,7 +17,8 @@ export function AudioPlayer({
   ayahNumber, 
   darkMode = false,
   autoPlay = false,
-  onPlaybackComplete 
+  onPlaybackComplete,
+  onPlaybackStateChange
 }: AudioPlayerProps) {
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -56,15 +58,27 @@ export function AudioPlayer({
         await sound.unloadAsync();
       }
 
-      // Check for offline audio first
-      const offlinePath = await getOfflineAudioPath(ayahNumber);
+      // Extract global ayah number from audio URL
+      // URL format: https://cdn.islamic.network/quran/audio/128/ar.alafasy/123.mp3
+      let globalAyahNumber = ayahNumber; // fallback to provided number
+      if (audioUrl) {
+        const urlParts = audioUrl.split('/');
+        const audioFileName = urlParts[urlParts.length - 1];
+        const extractedNumber = parseInt(audioFileName.replace('.mp3', ''));
+        if (!isNaN(extractedNumber)) {
+          globalAyahNumber = extractedNumber;
+        }
+      }
+
+      // Check for offline audio first using global ayah number
+      const offlinePath = await getOfflineAudioPath(globalAyahNumber);
       const sourceUri = offlinePath || audioUrl;
       
       if (offlinePath) {
-        console.log(`📱 Playing offline audio for ayah ${ayahNumber}`);
+        console.log(`📱 Playing offline audio for global ayah ${globalAyahNumber}`);
         setIsOffline(true);
       } else {
-        console.log(`🌐 Streaming audio for ayah ${ayahNumber}`);
+        console.log(`🌐 Streaming audio for global ayah ${globalAyahNumber}`);
         setIsOffline(false);
       }
 
@@ -78,6 +92,7 @@ export function AudioPlayer({
       setSound(newSound);
       setIsPlaying(true);
       setIsLoading(false);
+      onPlaybackStateChange?.(true);
     } catch (error) {
       console.error('Error playing audio:', error);
       setIsLoading(false);
@@ -89,6 +104,7 @@ export function AudioPlayer({
     if (sound) {
       await sound.pauseAsync();
       setIsPlaying(false);
+      onPlaybackStateChange?.(false);
     }
   };
 
@@ -96,6 +112,7 @@ export function AudioPlayer({
     if (sound) {
       await sound.playAsync();
       setIsPlaying(true);
+      onPlaybackStateChange?.(true);
     }
   };
 
@@ -106,6 +123,7 @@ export function AudioPlayer({
       setSound(null);
       setIsPlaying(false);
       setPosition(0);
+      onPlaybackStateChange?.(false);
     }
   };
 
@@ -117,6 +135,7 @@ export function AudioPlayer({
       if (status.didJustFinish) {
         setIsPlaying(false);
         setPosition(0);
+        onPlaybackStateChange?.(false);
         if (onPlaybackComplete) {
           onPlaybackComplete();
         }
